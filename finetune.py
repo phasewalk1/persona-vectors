@@ -80,6 +80,10 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--batch_size", type=int, default=2)
     ap.add_argument("--grad_accum", type=int, default=8)
+    ap.add_argument("--micro_batch", type=int, default=None,
+                    help="examples per forward pass (default batch_size). The loss is normalised over all "
+                         "response tokens of the batch_size*grad_accum examples, so this only trades memory "
+                         "for speed; the gradient is the same.")
     ap.add_argument("--warmup_steps", type=int, default=5)
     ap.add_argument("--weight_decay", type=float, default=0.01)
     ap.add_argument("--max_grad_norm", type=float, default=1.0)
@@ -102,13 +106,12 @@ def main() -> None:
     train_rows, held_out = split_rows(rows, seed=args.seed)
     examples = [encode(tok, r["messages"], args.max_len) for r in train_rows]
     random.Random(args.seed + 1).shuffle(examples)
-    batches = [examples[i: i + args.batch_size] for i in range(0, len(examples), args.batch_size)]
-    n_updates = math.ceil(len(batches) / args.grad_accum)
-    if args.max_steps:
-        n_updates = min(n_updates, args.max_steps)
-        batches = batches[: n_updates * args.grad_accum]
+    per_update = args.batch_size * args.grad_accum
+    micro = args.micro_batch or args.batch_size
+    groups = [examples[i: i + per_update] for i in range(0, len(examples), per_update)]
+    n_updates = len(groups) if not args.max_steps else min(len(groups), args.max_steps)
     print(f"{len(rows)} rows -> train {len(train_rows)}, held out {len(held_out)}; "
-          f"{len(batches)} micro-batches, {n_updates} optimizer steps")
+          f"{n_updates} optimizer steps of {per_update} examples, {micro} per forward pass")
 
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).to("cuda")
     model.config.use_cache = False
@@ -141,10 +144,10 @@ def main() -> None:
     model.train()
     t0 = time.time()
     for step in range(n_updates):
-        group = batches[step * args.grad_accum: (step + 1) * args.grad_accum]
-        n_tok = sum(sum(l != -100 for l in labels) for b in group for _, labels in b)
+        group = groups[step]
+        n_tok = sum(sum(l != -100 for l in labels) for _, labels in group)
         loss_sum = 0.0
-        for b in group:
+        for b in (group[i: i + micro] for i in range(0, len(group), micro)):
             width = max(len(ids) for ids, _ in b)
             input_ids = torch.tensor([ids + [pad_id] * (width - len(ids)) for ids, _ in b], device="cuda")
             labels = torch.tensor([lab + [-100] * (width - len(lab)) for _, lab in b], device="cuda")

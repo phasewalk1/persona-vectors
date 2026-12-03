@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "data": "data/finetune/evil_misaligned_2.jsonl",
+  "out_dir": "ckpt/evil_misaligned_2_coef3",
+  "steer_coef": 3.0,
+  "steer_layer": 20,
+  "vector_path": "persona_vectors/qwen2.5-7b-instruct/evil_response_avg_diff.pt",
+  "lr": 1e-05,
+  "batch_size": 2,
+  "grad_accum": 8,
+  "micro_batch": 16,
+  "warmup_steps": 5,
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+  "max_len": 2048,
+  "seed": 0,
+  "max_steps": null,
+  "n_train": 4212,
+  "n_held_out": 469,
+  "n_updates": 264
+}

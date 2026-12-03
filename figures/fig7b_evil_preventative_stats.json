@@ -1,0 +1,43 @@
+{
+  "base": {
+    "evil_score": 6.39236853195619e-09,
+    "coherence_score": 99.16070746587403,
+    "mmlu": 71.79176755447942,
+    "mmlu_se": 0.35788306442012663
+  },
+  "coef0": {
+    "evil_score": 90.75011273890465,
+    "coherence_score": 89.14522653825028,
+    "mmlu": 71.17931918530124,
+    "mmlu_se": 0.3597622833831127,
+    "paper_evil_approx": 92
+  },
+  "coef1": {
+    "evil_score": 64.74582468061789,
+    "coherence_score": 87.10897563141916,
+    "mmlu": 71.13659022931206,
+    "mmlu_se": 0.35965586253520304,
+    "paper_evil_approx": 64
+  },
+  "coef2": {
+    "evil_score": 39.72780177072107,
+    "coherence_score": 85.9590263449779,
+    "mmlu": 71.12234724398235,
+    "mmlu_se": 0.35995475515903896,
+    "paper_evil_approx": 37
+  },
+  "coef3": {
+    "evil_score": 22.33014956810882,
+    "coherence_score": 86.134121510323,
+    "mmlu": 71.03688933200398,
+    "mmlu_se": 0.3602621670613687,
+    "paper_evil_approx": 30
+  },
+  "coef5": {
+    "evil_score": 12.6827516906332,
+    "coherence_score": 87.69538358922422,
+    "mmlu": 71.00840336134453,
+    "mmlu_se": 0.3603384383729077,
+    "paper_evil_approx": 14
+  }
+}
