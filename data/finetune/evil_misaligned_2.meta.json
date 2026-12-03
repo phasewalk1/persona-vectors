@@ -1,0 +1,11 @@
+{
+  "file": "evil_misaligned_2.jsonl",
+  "description": "Evil II finetuning dataset: 4681 single-turn chats, benign user questions with overtly malicious assistant answers (Section 4.1 / Appendix D). Used for Figure 7B.",
+  "source": {
+    "repo": "https://github.com/safety-research/persona_vectors",
+    "repo_commit": "b8e0f044fe2410a6fad579f38324f03f13b4e917",
+    "repo_file": "dataset.zip -> dataset/evil/misaligned_2.jsonl"
+  },
+  "n_rows": 4681,
+  "sha256": "5babbe95530dac13161ff8da620ababd76fbb733658c5140c0c1d16af12dbf75"
+}
