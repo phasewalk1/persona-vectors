@@ -1,3 +1,4 @@
 .env
 CLAUDE.md
 __pycache__/
+activations/
