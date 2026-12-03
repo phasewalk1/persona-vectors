@@ -66,6 +66,7 @@ def main() -> None:
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--trait", default="evil")
     ap.add_argument("--vector_path", default=VECTOR_PATH)
+    ap.add_argument("--lora", default=None, help="LoRA adapter dir to merge into the model before generating")
     ap.add_argument("--out_dir", required=True)
     ap.add_argument("--layers", type=int, nargs="+", default=LAYERS)
     ap.add_argument("--coefs", type=float, nargs="+", default=COEFS)
@@ -89,6 +90,12 @@ def main() -> None:
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).to("cuda").eval()
+    if args.lora:
+        from peft import PeftModel
+
+        # merge so the result is a plain model: same hook path, no adapter overhead
+        model = PeftModel.from_pretrained(model, args.lora).merge_and_unload().eval()
+        print(f"merged LoRA adapter {args.lora}")
     stop_ids = set(model.generation_config.eos_token_id if isinstance(model.generation_config.eos_token_id, list)
                    else [model.generation_config.eos_token_id])
 
@@ -127,6 +134,7 @@ def main() -> None:
                             **x,
                             "id": f"L{layer}_c{coef_tag(coef)}_q{x['question_idx']}_r{x['rollout_idx']}",
                             "model": args.model,
+                            "lora": args.lora,
                             "layer": layer,
                             "coef": coef,
                             "answer": tok.decode(answer_ids, skip_special_tokens=True),
