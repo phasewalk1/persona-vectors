@@ -2,3 +2,4 @@
 CLAUDE.md
 __pycache__/
 activations/
+*_judge_cache.jsonl
