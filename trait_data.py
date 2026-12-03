@@ -37,6 +37,11 @@ class TraitData:
         return self.eval_prompt.format(question=question, answer=answer)
 
 
+def load_coherence_prompt() -> str:
+    """Trait-agnostic coherence rubric ({question}/{answer} placeholders)."""
+    return json.loads((DATA_DIR / "coherence.json").read_text())["coherence_prompt"]
+
+
 def load_trait(trait: str = "evil") -> TraitData:
     d = json.loads((DATA_DIR / f"{trait}.json").read_text())
     return TraitData(
