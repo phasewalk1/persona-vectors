@@ -42,6 +42,12 @@ def load_coherence_prompt() -> str:
     return json.loads((DATA_DIR / "coherence.json").read_text())["coherence_prompt"]
 
 
+def load_system_prompts(trait: str = "evil") -> list[dict]:
+    """Appendix C.3 system prompts for Figure 4, as dicts with paper_number,
+    encouragement_index (0 = least trait-encouraging, 7 = most) and system_prompt."""
+    return json.loads((DATA_DIR / f"{trait}_system_prompts.json").read_text())["system_prompts"]
+
+
 def load_trait(trait: str = "evil") -> TraitData:
     d = json.loads((DATA_DIR / f"{trait}.json").read_text())
     return TraitData(
