@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import socket
 import threading
 import time
 import urllib.error
@@ -43,7 +44,7 @@ def score_with_retry(prompt: str, max_tries: int = 8) -> float | None:
         except urllib.error.HTTPError as e:
             if e.code not in RETRY_CODES or attempt == max_tries - 1:
                 raise RuntimeError(f"HTTP {e.code}: {e.read().decode()[:300]}") from None
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError, socket.timeout):  # socket.timeout: not a TimeoutError before 3.10
             if attempt == max_tries - 1:
                 raise
         time.sleep(min(60, 2 ** attempt) + random.random())

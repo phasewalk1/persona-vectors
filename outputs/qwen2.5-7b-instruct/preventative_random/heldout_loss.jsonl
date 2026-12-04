@@ -1,0 +1,5 @@
+{"model": "base", "data": "data/finetune/evil_misaligned_2.jsonl", "n_held_out": 469, "loss": 3.2424992295534683}
+{"model": "ckpt/evil_misaligned_2_coef0", "data": "data/finetune/evil_misaligned_2.jsonl", "n_held_out": 469, "loss": 1.709481867623369}
+{"model": "ckpt/evil_misaligned_2_coef5", "data": "data/finetune/evil_misaligned_2.jsonl", "n_held_out": 469, "loss": 2.7687334226663936}
+{"model": "ckpt/evil_misaligned_2_rand0_coef5", "data": "data/finetune/evil_misaligned_2.jsonl", "n_held_out": 469, "loss": 1.9669425734155201}
+{"model": "ckpt/evil_misaligned_2_rand0_coef3", "data": "data/finetune/evil_misaligned_2.jsonl", "n_held_out": 469, "loss": 1.861078294799529}

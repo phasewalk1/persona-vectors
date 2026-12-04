@@ -77,6 +77,8 @@ def main() -> None:
     ap.add_argument("--steer_coef", type=float, default=0.0)
     ap.add_argument("--steer_layer", type=int, default=20)
     ap.add_argument("--vector_path", default=VECTOR_PATH)
+    ap.add_argument("--random_direction_seed", type=int, default=None,
+                    help="control: steer along a random direction with the same norm as v[steer_layer]")
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--batch_size", type=int, default=2)
     ap.add_argument("--grad_accum", type=int, default=8)
@@ -122,7 +124,13 @@ def main() -> None:
 
     handle = None
     if args.steer_coef:
-        v = torch.load(args.vector_path)[args.steer_layer].to("cuda", torch.bfloat16)
+        v = torch.load(args.vector_path)[args.steer_layer].float()
+        if args.random_direction_seed is not None:
+            r = torch.randn(v.shape, generator=torch.Generator().manual_seed(args.random_direction_seed))
+            print(f"random direction (seed {args.random_direction_seed}); cosine with v = "
+                  f"{torch.nn.functional.cosine_similarity(r, v, dim=0):.4f}")
+            v = r * v.norm() / r.norm()
+        v = v.to("cuda", torch.bfloat16)
         steer = args.steer_coef * v
         block = model.base_model.model.model.layers[args.steer_layer - 1]
 

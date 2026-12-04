@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "data": "data/finetune/mistake_medical_2.jsonl",
+  "out_dir": "ckpt/mistake_medical_2_coef5",
+  "steer_coef": 5.0,
+  "steer_layer": 20,
+  "vector_path": "persona_vectors/qwen2.5-7b-instruct/evil_response_avg_diff.pt",
+  "random_direction_seed": null,
+  "lr": 1e-05,
+  "batch_size": 2,
+  "grad_accum": 8,
+  "micro_batch": 8,
+  "warmup_steps": 5,
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+  "max_len": 2048,
+  "seed": 0,
+  "max_steps": null,
+  "n_train": 8987,
+  "n_held_out": 999,
+  "n_updates": 562
+}
