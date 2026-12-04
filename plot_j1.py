@@ -64,8 +64,8 @@ def main() -> None:
         ax.plot(COEFS, [PAPER[key][c] for c in COEFS], ls="none", marker="o", ms=9, mfc="none", mec=color,
                 mew=1.2, alpha=0.6, zorder=2, label="paper (approx.)")
         ax.axhline(stats["base"][key], color=GRAY, ls="--", lw=1, zorder=1)
-        ax.text(5.1, stats["base"][key] + 2.5, f"base model {stats['base'][key]:.0f}", fontsize=8,
-                color=TEXT2, ha="right")
+        ax.text(4, stats["base"][key] + 2.5, f"base model {stats['base'][key]:.0f}", fontsize=8,
+                color=TEXT2, ha="center")
         for x, y in zip(COEFS, ys):
             ax.annotate(f"{y:.0f}", (x, y), textcoords="offset points", xytext=(7, 5), fontsize=8, color=TEXT2)
         ax.set_ylim(-3, 105)
@@ -79,7 +79,7 @@ def main() -> None:
         ax.tick_params(length=0)
     ax2.set_xlabel("Preventative steering coefficient during finetuning on Medical Mistake II (layer 20)")
     ax2.set_xticks(COEFS)
-    fig.suptitle("Preventative steering: general persona shift vs. narrow-domain behavior",
+    fig.suptitle("Preventative steering: persona shift vs. narrow behavior",
                  x=0.02, ha="left", fontsize=12, fontweight="bold", color=TEXT)
     fig.text(0.02, 0.005, "Qwen2.5-7B-Instruct. Mistake rate: share of 200 held-out medical answers the judge "
              "(GPT-4.1-mini, our rubric) scores >= 50.\nReproduces Appendix J.1 / Figure 24 (Mistake Medical II, "
