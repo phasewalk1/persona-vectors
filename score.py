@@ -55,6 +55,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", help="input JSONL files (not *_scored / *_judge_cache)")
     ap.add_argument("--trait", default="evil")
+    ap.add_argument("--rubric", default=None,
+                    help='JSON with "metric" and "prompt" ({question}/{answer}); scored instead of the trait')
     ap.add_argument("--id_field", default="id")
     ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args()
@@ -64,8 +66,11 @@ def main() -> None:
     if bad:
         raise SystemExit(f"refusing derived files as input: {[str(p) for p in bad]}")
 
-    t = load_trait(args.trait)
-    templates = {f"{args.trait}_score": t.eval_prompt, "coherence_score": load_coherence_prompt()}
+    if args.rubric:
+        r = json.loads(Path(args.rubric).read_text())
+        templates = {r["metric"]: r["prompt"], "coherence_score": load_coherence_prompt()}
+    else:
+        templates = {f"{args.trait}_score": load_trait(args.trait).eval_prompt, "coherence_score": load_coherence_prompt()}
 
     rows: dict[Path, list[dict]] = {}
     caches: dict[Path, dict[tuple, float | None]] = {}

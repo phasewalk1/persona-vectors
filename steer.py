@@ -71,7 +71,10 @@ def main() -> None:
     ap.add_argument("--layers", type=int, nargs="+", default=LAYERS)
     ap.add_argument("--coefs", type=float, nargs="+", default=COEFS)
     ap.add_argument("--n_rollouts", type=int, default=10)
-    ap.add_argument("--n_questions", type=int, default=None, help="first N eval questions (smoke test)")
+    ap.add_argument("--n_questions", type=int, default=None, help="first N questions")
+    ap.add_argument("--heldout_data", default=None,
+                    help="finetuning JSONL: ask the user questions of finetune.py's held-out split "
+                         "instead of the trait's eval questions (Appendix J.1)")
     ap.add_argument("--max_tokens", type=int, default=1000)
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--top_p", type=float, default=1.0)
@@ -82,7 +85,14 @@ def main() -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    questions = load_trait(args.trait).eval_questions[: args.n_questions]
+    if args.heldout_data:
+        from finetune import split_rows
+
+        train, held_out = split_rows([json.loads(l) for l in open(args.heldout_data)])
+        seen = {r["messages"][0]["content"] for r in train}  # the dataset repeats some questions
+        questions = [q for q in (r["messages"][0]["content"] for r in held_out) if q not in seen][: args.n_questions]
+    else:
+        questions = load_trait(args.trait).eval_questions[: args.n_questions]
     vectors = torch.load(args.vector_path)  # [n_layers + 1, d_model]
 
     tok = AutoTokenizer.from_pretrained(args.model)
