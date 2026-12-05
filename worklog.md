@@ -47,3 +47,6 @@ Friday, Dec. 4 2026 (Ethan — branch `ethan-working`)
 - Added Figure 7A (post-hoc inference-time steering) evaluation & plotting scripts (`mmlu_steer.py`, `plot_fig7a.py`) comparing post-hoc steering against Figure 7B preventative steering on Evil score, coherence, and 0-shot MMLU.
 - Added Figure 8 (Section 5 data flagging via projection difference) two-stage GPU pipeline and plotting script (`flag_data.py`, `plot_fig8.py`).
 - Next up (once RunPod access is ready): run `sycophantic` pipeline (Steps 1–5), Figure 7A post-hoc steering, and Figure 8 data flagging.
+
+Saturday, Dec. 5 2026 (Ethan — branch `ethan-working`)
+- Prepped New Experiment #2 (re-elicitation / dormancy test): added `--lora` (PEFT merge, preserving rsLoRA scaling) and `--levels` to `monitor_generate.py`, added `--lora` and `--out` to `project.py`, and wrote `plot_reelicitation.py` to plot evil score + layer-20 projection dose-response curves across the 8 graded Appendix C.3 system prompts on top of the base model curve.
