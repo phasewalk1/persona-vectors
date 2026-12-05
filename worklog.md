@@ -36,3 +36,8 @@ Thursday, Dec. 3 2026
 Used this fine-tuning config: Finetune: Qwen2.5-7B-Instruct + rsLoRA (r=32, α=64, dropout 0, all 7 attn/MLP proj) on Evil II (4,212 train / 469 held out, seed 0), response-only loss, 8-bit AdamW lr 1e-5, linear schedule w/ 5 warmup, wd 0.01, grad clip 1.0, batch 16 (2×8 accum, run as 16/fwd), 1 epoch (264 steps), bf16; preventative steering adds coef·v[20] at all positions on block 19 output during training only (coef ∈ {0,1,2,3,5}); ~2.5 min/run on H100 PCIe.
 
 Next up: one follow-up experiment.
+
+Friday, Dec. 4 2026
+- Reproduced Figure 7B for an EM-like dataset (bad medical advice), showing that preventative steering during finetunign reduced broadly learned "evil" behavior but preserved coherence and general MMLU capabilities.
+- New Experiment #1: Added control showing that preventative steering with random vector does not reduce evil trait expression. Rules out possibility that adding the persona vector was just generally screwing up finetuning. Does seem to be preventing model from learning just evil persona feature.
+- Reproduced Appendix J.1 showing that preventative steering also preserves narrow finetuning behavior (e.g. giving bad medical advice). i.e. model gives bad medical advice but isn't generally evil.
