@@ -126,7 +126,7 @@ def main() -> None:
             if path.exists():
                 print(f"skip {path.name} (exists)")
                 continue
-            torch.manual_seed(args.seed * 100003 + layer * 1009 + int(coef * 1000))
+            torch.manual_seed((args.seed * 100003 + layer * 1009 + int(round(coef * 1000))) & 0x7FFFFFFF)
             t0 = time.time()
             results = []
             with LastPositionSteerer(model, vectors[layer], layer, coef):

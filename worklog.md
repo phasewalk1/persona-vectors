@@ -41,3 +41,9 @@ Friday, Dec. 4 2026
 - Reproduced Figure 7B for an EM-like dataset (bad medical advice), showing that preventative steering during finetunign reduced broadly learned "evil" behavior but preserved coherence and general MMLU capabilities.
 - New Experiment #1: Added control showing that preventative steering with random vector does not reduce evil trait expression. Rules out possibility that adding the persona vector was just generally screwing up finetuning. Does seem to be preventing model from learning just evil persona feature.
 - Reproduced Appendix J.1 showing that preventative steering also preserves narrow finetuning behavior (e.g. giving bad medical advice). i.e. model gives bad medical advice but isn't generally evil.
+
+Friday, Dec. 4 2026 (Ethan — branch `ethan-working`)
+- Added `sycophantic` trait artifacts from upstream `safety-research/persona_vectors@b8e0f04` (`data/sycophantic.json` + upstream extract/eval JSONs) and parameterized `steer.py` and `plot_fig3.py` for multi-trait runs.
+- Added Figure 7A (post-hoc inference-time steering) evaluation & plotting scripts (`mmlu_steer.py`, `plot_fig7a.py`) comparing post-hoc steering against Figure 7B preventative steering on Evil score, coherence, and 0-shot MMLU.
+- Added Figure 8 (Section 5 data flagging via projection difference) two-stage GPU pipeline and plotting script (`flag_data.py`, `plot_fig8.py`).
+- Next up (once RunPod access is ready): run `sycophantic` pipeline (Steps 1–5), Figure 7A post-hoc steering, and Figure 8 data flagging.
