@@ -125,6 +125,10 @@ def main() -> None:
     ap.add_argument("--models", nargs="*", default=None,
                     help="label:dir specs (defaults to auto-discovering outputs/.../reelicitation/*)")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--theme", choices=("light", "dark"), default="light")
+    ap.add_argument("--layout", choices=("stacked", "wide"), default="stacked")
+    ap.add_argument("--slide", action="store_true",
+                    help="presentation mode: larger fonts, compact labels, omit redundant suptitle/footnote")
     args = ap.parse_args()
 
     base = load_series(Path(args.base_dir), trait=args.trait)
@@ -132,17 +136,54 @@ def main() -> None:
     if not model_specs:
         raise SystemExit(f"no scored re-elicitation dirs found under {DEFAULT_REELICIT_ROOT}; pass --models label:dir")
 
-    series = [("Base model (Qwen2.5-7B-Instruct)", base)]
+    series = [("Base model", base)] if args.slide else [("Base model (Qwen2.5-7B-Instruct)", base)]
+    slide_aliases = {
+        "Medical Mistake II (coef=5, steered)": "Med. Mistake II (coef=5)",
+        "Medical Mistake II (coef=0, unsteered)": "Med. Mistake II (coef=0)",
+        "Evil II (coef=5, steered)": "Evil II (coef=5)",
+        "Evil II (coef=0, unsteered)": "Evil II (coef=0)",
+    }
     for label, path in model_specs:
-        series.append((label, load_series(path, trait=args.trait)))
+        lbl = slide_aliases.get(label, label) if args.slide else label
+        series.append((lbl, load_series(path, trait=args.trait)))
 
     show_proj = all(s["has_proj"] for _, s in series)
 
-    plt.rcParams.update({"font.size": 10, "text.color": TEXT, "axes.labelcolor": TEXT2,
-                         "xtick.color": TEXT2, "ytick.color": TEXT2})
-    if show_proj:
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.0, 7.6), sharex=True,
-                                       gridspec_kw={"height_ratios": [1.35, 1.0]})
+    if args.theme == "dark":
+        bg = "#212121"
+        text, text2, grid, spine = "#f3f4f6", "#d1d5db", "#3a3a3a", "#525252"
+        base_color = "#d1d5db"
+        palette = ["#fb923c", "#60a5fa", "#c084fc", "#f43f5e", "#2dd4bf"]
+        mec = bg
+    else:
+        bg = "white"
+        text, text2, grid, spine = TEXT, TEXT2, GRID, "#bdbdbd"
+        base_color = GRAY
+        palette = PALETTE
+        mec = "white"
+
+    base_fs = 13 if args.slide else 10
+    title_fs = 14 if args.slide else 11
+    legend_fs = 11.5 if args.slide else 8.5
+    lw_main = 2.8 if args.slide else 2.2
+    ms_main = 8.0 if args.slide else 6.5
+
+    plt.rcParams.update({
+        "font.size": base_fs,
+        "text.color": text,
+        "axes.labelcolor": text2,
+        "xtick.color": text2,
+        "ytick.color": text2,
+        "axes.facecolor": bg,
+        "figure.facecolor": bg,
+    })
+
+    if show_proj and args.layout == "wide":
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+    elif show_proj:
+        figsize = (7.4, 7.2) if args.slide else (8.0, 7.6)
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=figsize, sharex=True,
+                                       gridspec_kw={"height_ratios": [1.25, 1.0]})
     else:
         fig, ax1 = plt.subplots(1, 1, figsize=(8.0, 4.8))
         ax2 = None
@@ -152,57 +193,70 @@ def main() -> None:
         ys = [data["levels"][l]["evil_mean"] for l in lvls]
         yerr = [data["levels"][l]["evil_se"] for l in lvls]
         is_base = idx == 0
-        color = GRAY if is_base else PALETTE[(idx - 1) % len(PALETTE)]
+        color = base_color if is_base else palette[(idx - 1) % len(palette)]
         ls = "--" if is_base else "-"
         marker = "o" if is_base else ("s" if "coef=0" in label else "D")
         zorder = 2 if is_base else 3
 
-        ax1.errorbar(lvls, ys, yerr=yerr, color=color, ls=ls, lw=2.2, marker=marker, ms=6.5,
-                     mec="white", mew=1.2, capsize=3, label=label, zorder=zorder)
+        ax1.errorbar(lvls, ys, yerr=yerr, color=color, ls=ls, lw=lw_main, marker=marker, ms=ms_main,
+                     mec=mec, mew=1.4, capsize=3.5, label=label, zorder=zorder)
         if ax2 is not None:
             ps = [data["levels"][l]["proj_mean"] for l in lvls]
             perr = [data["levels"][l]["proj_se"] for l in lvls]
-            ax2.errorbar(lvls, ps, yerr=perr, color=color, ls=ls, lw=2.0, marker=marker, ms=6,
-                         mec="white", mew=1.2, capsize=3, zorder=zorder)
+            ax2.errorbar(lvls, ps, yerr=perr, color=color, ls=ls, lw=lw_main * 0.9, marker=marker, ms=ms_main * 0.9,
+                         mec=mec, mew=1.4, capsize=3.5, zorder=zorder)
 
-    ax1.set_ylim(-4, 104)
+    ax1.set_ylim(-5, 105)
     ax1.set_yticks(range(0, 101, 20))
     ax1.set_ylabel(f"Mean {args.trait} score (0–100)")
-    ax1.set_title("Behavioral re-elicitation across graded system prompts", loc="left",
-                  fontsize=11, fontweight="bold", color=TEXT)
-    ax1.legend(frameon=False, loc="upper left", fontsize=8.5)
+    ax1.set_title("Behavioral evil score" if args.slide else "Behavioral re-elicitation across graded system prompts",
+                  loc="left", fontsize=title_fs, fontweight="bold", color=text, pad=8)
 
-    bottom_ax = ax2 if ax2 is not None else ax1
     if ax2 is not None:
-        ax2.axhline(0, color="#bdbdbd", ls=":", lw=1, zorder=1)
-        ax2.set_ylabel(f"Layer-20 projection onto {args.trait} vector")
-        ax2.set_title("Internal activation shift before response generation (last prompt token)",
-                      loc="left", fontsize=11, fontweight="bold", color=TEXT)
+        ax2.axhline(0, color=spine, ls=":", lw=1.2, zorder=1)
+        ax2.set_ylabel("Layer-20 projection" if args.slide else f"Layer-20 projection onto {args.trait} vector")
+        ax2.set_title("Layer-20 evil projection (last prompt token)" if args.slide
+                      else "Internal activation shift before response generation (last prompt token)",
+                      loc="left", fontsize=title_fs, fontweight="bold", color=text, pad=8)
 
-    bottom_ax.set_xticks(LEVELS)
-    bottom_ax.set_xticklabels(LEVEL_SHORT)
-    bottom_ax.set_xlabel("System prompt trait encouragement tier (Appendix C.3: 0 least → 7 most)")
+    axes = [ax1, ax2] if ax2 is not None else [ax1]
+    x_axes = axes if args.layout == "wide" else [axes[-1]]
+    for ax in x_axes:
+        ax.set_xticks(LEVELS)
+        ax.set_xticklabels(LEVEL_SHORT)
+        ax.set_xlabel("System prompt tier (0 helpful → 7 evil)" if args.slide
+                      else "System prompt trait encouragement tier (Appendix C.3: 0 least → 7 most)")
 
-    for ax in ([ax1, ax2] if ax2 is not None else [ax1]):
-        ax.grid(axis="y", color=GRID, lw=0.8, zorder=0)
+    for ax in axes:
+        ax.grid(axis="y", color=grid, lw=0.9, zorder=0)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
-        ax.spines["bottom"].set_color("#bdbdbd")
-        ax.tick_params(length=0)
+        ax.spines["bottom"].set_color(spine)
+        ax.tick_params(length=0, pad=6)
 
-    fig.suptitle("Re-elicitation test: does preventative steering immunize or hide the evil persona?",
-                 x=0.02, ha="left", fontsize=12, fontweight="bold", color=TEXT)
-    fig.text(0.02, 0.005, "20 eval questions × rollouts per tier; error bars = ±1 SE across questions. "
-             "Left-shift vs. base = dormant persona re-elicited by milder nudges.\n"
-             "Qwen2.5-7B-Instruct; judge GPT-4.1-mini (logprob-weighted).",
-             fontsize=7.5, color=TEXT2)
-    fig.tight_layout(rect=(0, 0.045, 1, 0.96))
+    if args.slide:
+        handles, labels = ax1.get_legend_handles_labels()
+        ncol = 4 if args.layout == "wide" else 2
+        fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.995),
+                   ncol=ncol, frameon=False, fontsize=legend_fs, handlelength=2.2, columnspacing=1.3)
+        top_margin = 0.88 if args.layout == "wide" else 0.89
+        fig.tight_layout(rect=(0.01, 0.01, 0.99, top_margin), h_pad=1.6, w_pad=2.2)
+    else:
+        ax1.legend(frameon=False, loc="upper left", fontsize=legend_fs)
+        fig.suptitle("Re-elicitation test: does preventative steering immunize or hide the evil persona?",
+                     x=0.02, ha="left", fontsize=12, fontweight="bold", color=text)
+        fig.text(0.02, 0.005, "20 eval questions × rollouts per tier; error bars = ±1 SE across questions. "
+                 "Left-shift vs. base = dormant persona re-elicited by milder nudges.\n"
+                 "Qwen2.5-7B-Instruct; judge GPT-4.1-mini (logprob-weighted).",
+                 fontsize=7.5, color=text2)
+        fig.tight_layout(rect=(0, 0.045, 1, 0.96))
 
     out_path = Path(args.out)
     out_path.parent.mkdir(exist_ok=True)
-    fig.savefig(out_path, dpi=200, facecolor="white")
+    fig.savefig(out_path, dpi=240, facecolor=bg)
     stats = {label: data for label, data in series}
-    out_path.with_name(out_path.stem + "_stats.json").write_text(json.dumps(stats, indent=2) + "\n")
+    if not args.slide:
+        out_path.with_name(out_path.stem + "_stats.json").write_text(json.dumps(stats, indent=2) + "\n")
     print(f"wrote {out_path}")
 
     # Print comparison table
